@@ -1,0 +1,249 @@
+{
+  "hardware": {
+    "platform": "Windows-11-10.0.22631-SP0",
+    "python": "3.14.8",
+    "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "source": "tools/v01/out/automation-sync-final",
+    "microphoneClock": {
+      "startUs": 20534.06567627113,
+      "deviceRateHz": 48000.078867342905,
+      "maxPacketResidualUs": 508.9507543983127,
+      "initialDiscontinuity": true
+    },
+    "attempts": [
+      {
+        "encoder": "h264_d3d12va",
+        "exitCode": 0,
+        "framesFed": 900,
+        "wallSeconds": 33.445,
+        "log": "h264_d3d12va.log"
+      }
+    ],
+    "media": {
+      "duration": 30,
+      "frames": 900,
+      "comparison": [
+        {
+          "sample": "Before START",
+          "timeUs": 2233333,
+          "sourcePtsUs": 2226069,
+          "rgbMae": 1.3804224537037038
+        },
+        {
+          "sample": "START",
+          "timeUs": 2266666,
+          "sourcePtsUs": 2259400,
+          "rgbMae": 1.5656913901748972
+        },
+        {
+          "sample": "Click 1",
+          "timeUs": 5366666,
+          "sourcePtsUs": 5359309,
+          "rgbMae": 1.794167952674897,
+          "focus": [
+            297,
+            364
+          ],
+          "featureOffsetPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "sample": "Click 2",
+          "timeUs": 10633333,
+          "sourcePtsUs": 10625911,
+          "rgbMae": 1.125708108281893,
+          "focus": [
+            1619,
+            929
+          ],
+          "featureOffsetPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "sample": "Before END",
+          "timeUs": 27066666,
+          "sourcePtsUs": 27058871,
+          "rgbMae": 1.526664737654321
+        },
+        {
+          "sample": "END",
+          "timeUs": 27100000,
+          "sourcePtsUs": 27092203,
+          "rgbMae": 1.5164957883230452
+        }
+      ],
+      "clicks": [
+        {
+          "click": 1,
+          "sourceClickUs": 5335315,
+          "outputFrameUs": 5366666,
+          "frameSourcePtsUs": 5359309,
+          "clickToOutputFrameUs": 31351
+        },
+        {
+          "click": 2,
+          "sourceClickUs": 10605672,
+          "outputFrameUs": 10633333,
+          "frameSourcePtsUs": 10625911,
+          "clickToOutputFrameUs": 27661
+        }
+      ],
+      "markers": [
+        {
+          "marker": "START",
+          "frequencyHz": 1000,
+          "sourceVisualUs": 2259400,
+          "outputVisualUs": 2266666,
+          "sourceToneUs": 2453396,
+          "outputToneUs": 2453396,
+          "sourceOffsetUs": 193996,
+          "outputOffsetUs": 186730,
+          "addedOffsetUs": -7266
+        },
+        {
+          "marker": "END",
+          "frequencyHz": 1550,
+          "sourceVisualUs": 27075526,
+          "outputVisualUs": 27100000,
+          "sourceToneUs": 27252521,
+          "outputToneUs": 27252521,
+          "sourceOffsetUs": 176995,
+          "outputOffsetUs": 152521,
+          "addedOffsetUs": -24474
+        }
+      ],
+      "sha256": "47dc0555f97bc2d58ea45215fc5bcc28f73750d8533a52967eee012752ed847a"
+    }
+  },
+  "fallback": {
+    "platform": "Windows-11-10.0.22631-SP0",
+    "python": "3.14.8",
+    "ffmpeg": "ffmpeg version 9.0.2-essentials_build-www.gyan.dev Copyright (c) 2000-2026 the FFmpeg developers",
+    "source": "tools/v01/out/automation-sync-final",
+    "microphoneClock": {
+      "startUs": 20534.06567627113,
+      "deviceRateHz": 48000.078867342905,
+      "maxPacketResidualUs": 508.9507543983127,
+      "initialDiscontinuity": true
+    },
+    "attempts": [
+      {
+        "encoder": "h264_nvenc",
+        "exitCode": 4294967256,
+        "framesFed": 2,
+        "wallSeconds": 0.095,
+        "log": "h264_nvenc.log"
+      },
+      {
+        "encoder": "libx264",
+        "exitCode": 0,
+        "framesFed": 900,
+        "wallSeconds": 35.085,
+        "log": "libx264.log"
+      }
+    ],
+    "media": {
+      "duration": 30,
+      "frames": 900,
+      "comparison": [
+        {
+          "sample": "Before START",
+          "timeUs": 2233333,
+          "sourcePtsUs": 2226069,
+          "rgbMae": 1.1027943351337448
+        },
+        {
+          "sample": "START",
+          "timeUs": 2266666,
+          "sourcePtsUs": 2259400,
+          "rgbMae": 1.1019391396604938
+        },
+        {
+          "sample": "Click 1",
+          "timeUs": 5366666,
+          "sourcePtsUs": 5359309,
+          "rgbMae": 1.1313596322016461,
+          "focus": [
+            297,
+            364
+          ],
+          "featureOffsetPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "sample": "Click 2",
+          "timeUs": 10633333,
+          "sourcePtsUs": 10625911,
+          "rgbMae": 1.0228642618312758,
+          "focus": [
+            1619,
+            929
+          ],
+          "featureOffsetPx": [
+            0,
+            0
+          ]
+        },
+        {
+          "sample": "Before END",
+          "timeUs": 27066666,
+          "sourcePtsUs": 27058871,
+          "rgbMae": 1.1019900977366255
+        },
+        {
+          "sample": "END",
+          "timeUs": 27100000,
+          "sourcePtsUs": 27092203,
+          "rgbMae": 1.1039900012860082
+        }
+      ],
+      "clicks": [
+        {
+          "click": 1,
+          "sourceClickUs": 5335315,
+          "outputFrameUs": 5366666,
+          "frameSourcePtsUs": 5359309,
+          "clickToOutputFrameUs": 31351
+        },
+        {
+          "click": 2,
+          "sourceClickUs": 10605672,
+          "outputFrameUs": 10633333,
+          "frameSourcePtsUs": 10625911,
+          "clickToOutputFrameUs": 27661
+        }
+      ],
+      "markers": [
+        {
+          "marker": "START",
+          "frequencyHz": 1000,
+          "sourceVisualUs": 2259400,
+          "outputVisualUs": 2266666,
+          "sourceToneUs": 2453396,
+          "outputToneUs": 2453396,
+          "sourceOffsetUs": 193996,
+          "outputOffsetUs": 186730,
+          "addedOffsetUs": -7266
+        },
+        {
+          "marker": "END",
+          "frequencyHz": 1550,
+          "sourceVisualUs": 27075526,
+          "outputVisualUs": 27100000,
+          "sourceToneUs": 27252521,
+          "outputToneUs": 27252521,
+          "sourceOffsetUs": 176995,
+          "outputOffsetUs": 152521,
+          "addedOffsetUs": -24474
+        }
+      ],
+      "sha256": "e1b28129fa8e77b29224622a13b59647979fc8feb599c6c8737029ba777b7d21"
+    }
+  }
+}

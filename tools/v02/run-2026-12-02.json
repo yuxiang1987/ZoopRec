@@ -1,0 +1,85 @@
+{
+  "platform": "Windows-11-10.0.22631-SP0",
+  "python": "3.14.8",
+  "sample": "tools/v01/out/fixture-17268-18739",
+  "bufferBytes": 4194304,
+  "slotCount": 1,
+  "success": {
+    "states": [
+      "idle",
+      "recording",
+      "finalizing",
+      "ready",
+      "ready"
+    ],
+    "canOpenEditor": [
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    "event": "sealed",
+    "preview": [
+      {
+        "positionUs": 6000000,
+        "ptsUs": 5995050,
+        "sourceSize": [
+          1327,
+          727
+        ],
+        "previewSize": [
+          664,
+          364
+        ],
+        "pixelBytesPerDirection": 966784,
+        "sha256": "a254e927c956939cc31f1abec702d8b0b761280fccbe808264d8479ba77a5053",
+        "iterations": 12,
+        "writeMedianUs": 65.9,
+        "writeMaxUs": 307.2,
+        "readMedianUs": 327.2,
+        "readMaxUs": 512.7
+      },
+      {
+        "positionUs": 8000000,
+        "ptsUs": 7994914,
+        "sourceSize": [
+          1994,
+          1092
+        ],
+        "previewSize": [
+          997,
+          546
+        ],
+        "pixelBytesPerDirection": 2177448,
+        "sha256": "bf2cba9b6ccf9eb752a43495064dfd8bc1b41c0f9fe49af626a0787877d51bb7",
+        "iterations": 12,
+        "writeMedianUs": 147.1,
+        "writeMaxUs": 1043.9,
+        "readMedianUs": 394.7,
+        "readMaxUs": 579.9
+      }
+    ],
+    "supersededReplies": 7
+  },
+  "sealFailure": {
+    "states": [
+      "idle",
+      "recording",
+      "finalizing",
+      "failed",
+      "failed"
+    ],
+    "canOpenEditor": [
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "event": "sealFailed",
+    "recoverableFrames": 2,
+    "winerror": 5,
+    "error": "拒绝访问。"
+  }
+}
