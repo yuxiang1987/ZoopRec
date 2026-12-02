@@ -8,10 +8,19 @@
   button { border: 1px solid #345570; border-radius: 4px; background: white; color: inherit; }
   #open { position: fixed; top: 8%; left: 8%; }
   #marker { position: fixed; inset: 36% 15% auto; text-align: center; }
+  #guide { position: fixed; inset: 49% 16% auto; text-align: center; }
+  #begin { background: #18263d; color: white; font-weight: 600; }
+  #clock { display: block; padding: 0; font-variant-numeric: tabular-nums; font-weight: 600; }
+  #step { margin: 8px 0 0; font-size: 16px; }
   #apply-area { position: fixed; right: 8%; bottom: 8%; }
 </style>
 <button id="open" type="button">打开设置</button>
 <output id="marker" aria-live="polite">等待同步标记（按 M）</output>
+<section id="guide" aria-label="录制步骤">
+  <button id="begin" type="button">点这里开始录制</button>
+  <output id="clock" aria-label="录制计时"></output>
+  <p id="step" aria-live="polite">在终端看到 Armed 后，再点上方按钮。</p>
+</section>
 <div id="apply-area">
   <output id="result" aria-live="polite">待应用</output>
   <button id="apply" type="button">应用设置</button>
@@ -21,13 +30,51 @@
   const applyButton = document.querySelector('#apply');
   const result = document.querySelector('#result');
   const marker = document.querySelector('#marker');
+  const begin = document.querySelector('#begin');
+  const clock = document.querySelector('#clock');
+  const step = document.querySelector('#step');
   let markCount = 0;
-  openButton.addEventListener('click', () => { openButton.textContent = '设置已打开'; });
-  applyButton.addEventListener('click', () => { result.textContent = '设置已应用'; });
+  let started = false;
+  let opened = false;
+  let applied = false;
+
+  function updateStep() {
+    if (!started) return;
+    if (markCount === 0) step.textContent = '约第 2 秒按 M。';
+    else if (!opened) step.textContent = '约第 8 秒点左上「打开设置」。';
+    else if (!applied) step.textContent = '跨屏轮先将 Chrome 移到 1 号屏，再约第 20 秒点右下「应用设置」。';
+    else if (markCount === 1) step.textContent = '等到第 28 秒，保持安静并再按一次 M。';
+    else step.textContent = '保持窗口可见，等待 30 秒录制自动结束。';
+  }
+
+  begin.addEventListener('click', () => {
+    started = true;
+    begin.hidden = true;
+    const start = performance.now();
+    clock.textContent = '第 0 秒';
+    updateStep();
+    const timer = setInterval(() => {
+      const elapsed = Math.min(30, Math.floor((performance.now() - start) / 1000));
+      const label = `第 ${elapsed} 秒`;
+      if (clock.textContent !== label) clock.textContent = label;
+      if (elapsed === 30) clearInterval(timer);
+    }, 200);
+  });
+  openButton.addEventListener('click', () => {
+    opened = true;
+    openButton.textContent = '设置已打开';
+    updateStep();
+  });
+  applyButton.addEventListener('click', () => {
+    applied = true;
+    result.textContent = '设置已应用';
+    updateStep();
+  });
   window.addEventListener('keydown', (event) => {
     if (event.code === 'KeyM' && !event.repeat && markCount < 2) {
       markCount += 1;
       marker.textContent = markCount === 1 ? 'START' : 'END';
+      updateStep();
     }
   });
 </script>
