@@ -1,0 +1,366 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ZoopRec · W1 交互原型</title>
+<style>
+  :root { color-scheme: dark; font: 14px/1.5 "Segoe UI", "Microsoft YaHei", sans-serif; color: #eef0f5; background: #101217; --line: #343841; --panel: #1b1e25; --muted: #aeb6c5; --amber: #ffb32c; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; }
+  [hidden] { display: none !important; }
+  button, select, input { font: inherit; }
+  button, select { min-height: 44px; border: 1px solid var(--line); border-radius: 6px; background: #272b35; color: inherit; padding: 0 15px; }
+  button:not(:disabled), select { cursor: pointer; }
+  button:hover:not(:disabled) { border-color: var(--amber); }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid #7bdce1; outline-offset: 3px; }
+  button:disabled { color: #9da3af; opacity: .64; }
+  .primary { background: var(--amber); color: #16120a; border-color: var(--amber); font-weight: 700; }
+  header { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; min-height: 58px; padding: 8px 22px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  header strong { font-size: 19px; }
+  header span, .muted, small { color: var(--muted); }
+  header button { margin-left: auto; }
+  h1, h2, p { margin: 0; }
+  h1 { font-size: 21px; }
+  h2 { font-size: 16px; }
+  #recorder { max-width: 680px; margin: clamp(24px, 10vh, 96px) auto; padding: 0 16px; }
+  #recordCard { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 24px; display: grid; gap: 16px; }
+  #recordCard label { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  #error { padding: 16px; border: 1px solid #8b5146; border-radius: 8px; background: #352520; display: grid; gap: 8px; }
+  #error code { overflow-wrap: anywhere; color: #ffd3bf; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 300px; border-bottom: 1px solid var(--line); }
+  .viewer { display: grid; justify-items: center; gap: 12px; padding: 18px 24px 12px; min-width: 0; }
+  #preview { display: block; position: relative; width: min(100%, 830px); aspect-ratio: 16/9; min-height: 0; overflow: hidden; padding: 0; border: 1px solid var(--line); text-align: left; }
+  #preview:disabled { opacity: 1; }
+  #preview:not(:disabled) { cursor: crosshair; border-color: var(--amber); }
+  .source { position: absolute; inset: 0; background: #102639 url(tutorial-scene.jpg) center/cover; transform: scale(var(--zoom, 1)); transform-origin: var(--origin, center); color: #fff; }
+  .marker { position: absolute; padding: 4px 9px; background: #15222e; font-size: clamp(10px, 1.3vw, 15px); border-radius: 4px; transform: translate(-50%, -50%); white-space: nowrap; }
+  .marker:first-child { top: 23%; left: 20%; }
+  .marker:last-child { top: 72%; left: 78%; }
+  #crosshair { position: absolute; width: 20px; height: 20px; border: 2px solid var(--amber); border-radius: 50%; transform: translate(-50%, -50%); box-shadow: 0 0 0 2px #111; pointer-events: none; }
+  .transport { display: flex; gap: 12px; align-items: center; font-variant-numeric: tabular-nums; }
+  .inspector { background: var(--panel); padding: 16px; border-left: 1px solid var(--line); }
+  .inspector > button { width: 100%; text-align: left; margin-bottom: 14px; }
+  .properties { display: grid; gap: 12px; }
+  .properties label { display: grid; grid-template-columns: 1fr 108px; align-items: center; gap: 8px; }
+  .properties output { font-variant-numeric: tabular-nums; }
+  .properties button { text-align: left; }
+  .properties button[aria-pressed=true] { color: var(--amber); border-color: var(--amber); }
+  .timeline { padding: 12px 18px 22px; display: grid; gap: 6px; }
+  .timeline > .row { display: grid; grid-template-columns: 90px minmax(0,1fr); align-items: center; gap: 12px; }
+  .row > span { color: var(--muted); }
+  .tools { display: flex; gap: 8px; margin-bottom: 6px; }
+  .track { position: relative; height: 48px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); min-width: 0; }
+  #ruler { padding: 0 8px; display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-variant-numeric: tabular-nums; cursor: ew-resize; }
+  .thumbs { background: #163347 url(tutorial-scene.jpg) left center / auto 100% repeat-x; }
+  .wave { display: flex; align-items: center; justify-content: space-around; overflow: hidden; }
+  .wave i { width: 2px; background: #75dce0; border-radius: 2px; }
+  .shot { position: absolute; top: 1px; height: 44px; padding: 0 4px; white-space: nowrap; font-size: 12px; text-overflow: ellipsis; overflow: hidden; }
+  .shot[aria-pressed=true] { border: 2px solid var(--amber); color: #fff3d4; background: #4d3820; }
+  .shot[aria-pressed=true]::before, .shot[aria-pressed=true]::after { content: ""; position: absolute; top: 15px; width: 3px; height: 12px; background: var(--amber); border-radius: 2px; }
+  .shot::before { left: 2px; }
+  .shot::after { right: 2px; }
+  #tracks { position: relative; display: grid; gap: 5px; }
+  #playheadArea { position: absolute; inset: 0 0 0 102px; pointer-events: none; }
+  #playhead { position: absolute; top: 31px; bottom: 0; left: 0; width: 2px; background: var(--amber); }
+  @media (max-width: 690px) {
+    header, .viewer, .timeline { padding-left: 12px; padding-right: 12px; }
+    .workspace { grid-template-columns: 1fr; }
+    .inspector { border-left: none; border-top: 1px solid var(--line); }
+    .timeline > .row { grid-template-columns: 54px minmax(0,1fr); gap: 8px; }
+    #playheadArea { left: 62px; }
+    .shot { min-width: 59px; }
+    #ruler span:nth-child(even) { display: none; }
+  }
+</style>
+<header>
+  <strong>ZoopRec</strong><span>W1 交互原型</span>
+  <button id="reset" hidden>重置演练</button>
+</header>
+<main>
+  <section id="recorder" aria-labelledby="recTitle">
+    <div id="recordCard">
+      <h1 id="recTitle">窗口录制</h1>
+      <p>山景预览教程 <span class="muted">· 窗口与麦克风 · 00:30</span></p>
+      <label>封存情景
+        <select id="scenario">
+          <option value="success">保存成功</option>
+          <option value="failure">磁盘空间不足</option>
+        </select>
+      </label>
+      <div><button id="stop" class="primary">结束录制</button></div>
+      <p id="status" role="status"></p>
+      <section id="error" hidden>
+        <h2>素材保存失败</h2>
+        <p>项目盘空间不足。释放空间后重试保存，已封存素材可用于恢复。</p>
+        <p>可恢复素材位置（示例）</p>
+        <code> C:\ZoopRec\Recovery\demo-001\media </code>
+        <div><button id="retry" class="primary">重试保存（模拟空间已释放）</button></div>
+      </section>
+    </div>
+  </section>
+  <section id="editor" hidden aria-label="剪辑台">
+    <div class="workspace">
+      <section id="viewer" class="viewer" aria-label="成片预览">
+        <button id="preview" aria-label="在预览中点选镜头焦点" disabled>
+          <span class="source"><span class="marker">山景总览</span><span class="marker">查看细节</span></span>
+          <span id="crosshair" hidden></span>
+        </button>
+        <div class="transport">
+          <button id="play">播放</button><output id="position">00:00 / 00:30</output>
+        </div>
+      </section>
+      <aside class="inspector">
+        <button id="canvas">项目画布</button>
+        <div id="project" class="properties">
+          <h2 id="editorTitle" tabindex="-1">山景预览教程</h2>
+          <p class="muted">项目属性</p>
+          <p>16:9 · 1920 × 1080</p>
+          <p>窗口与麦克风 · 30 秒</p>
+        </div>
+        <div id="properties" class="properties" hidden>
+          <h2 id="shotName"></h2>
+          <p id="interval" class="muted"></p>
+          <label>倍率 <select id="zoom" aria-label="镜头倍率"></select></label>
+          <p>焦点 <output id="focusValue"></output></p>
+          <button id="pick" aria-pressed="false">点选焦点</button>
+          <p id="hint" class="muted" aria-live="polite"></p>
+        </div>
+      </aside>
+    </div>
+    <section class="timeline" aria-label="时间线">
+      <div class="tools"><button id="undo">撤销</button><button id="redo">重做</button></div>
+      <div id="tracks">
+        <div class="row"><span>时间尺</span><div id="ruler" class="track" tabindex="0" role="slider" aria-label="播放位置（秒）" aria-valuemin="0" aria-valuemax="30" aria-valuenow="0"></div></div>
+        <div class="row"><span>视频</span><div class="track thumbs" aria-label="示意视频缩略图"></div></div>
+        <div class="row"><span>缩放</span><div id="shots" class="track"></div></div>
+        <div class="row"><span>麦克风</span><div id="wave" class="track wave" aria-label="示意波形"></div></div>
+        <div id="playheadArea" aria-hidden="true"><div id="playhead"></div></div>
+      </div>
+    </section>
+  </section>
+</main>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const recorder = $("recorder"), editor = $("editor"), status = $("status"), error = $("error");
+  const initialShots = [
+    { id: "shot-1", start: 6, end: 11, zoom: 1.2, x: 20, y: 23 },
+    { id: "shot-2", start: 18, end: 24, zoom: 1.4, x: 78, y: 72 },
+  ];
+  let shots, selectedId, time, picking, pendingFocus, history, future, playing;
+
+  function clock(seconds) {
+    return "00:" + String(Math.floor(seconds)).padStart(2, "0");
+  }
+
+  function resetEditor() {
+    shots = structuredClone(initialShots);
+    selectedId = null;
+    time = 0;
+    picking = false;
+    history = [];
+    future = [];
+    pause();
+    render();
+  }
+
+  function pause() {
+    clearInterval(playing);
+    playing = null;
+  }
+
+  function finalize(fail) {
+    $("stop").disabled = true;
+    $("scenario").disabled = true;
+    error.hidden = true;
+    status.textContent = "正在保存…";
+    setTimeout(() => {
+      if (fail) {
+        status.textContent = "保存未完成";
+        error.hidden = false;
+        $("retry").focus();
+        return;
+      }
+      resetEditor();
+      recorder.hidden = true;
+      editor.hidden = false;
+      $("reset").hidden = false;
+      $("editorTitle").focus();
+    }, 850);
+  }
+
+  const shotButtons = initialShots.map((original, index) => {
+    const button = document.createElement("button");
+    button.className = "shot";
+    button.dataset.shotId = original.id;
+    button.style.left = (original.start / 30 * 100) + "%";
+    button.style.width = ((original.end - original.start) / 30 * 100) + "%";
+    button.addEventListener("click", () => {
+      pause();
+      selectedId = original.id;
+      picking = false;
+      time = (original.start + original.end) / 2;
+      render();
+    });
+    $("shots").append(button);
+    return button;
+  });
+
+  function render() {
+    const selected = shots.find((shot) => shot.id === selectedId);
+    const frame = shots.find((shot) => time >= shot.start && time < shot.end);
+    shotButtons.forEach((button, i) => {
+      const shot = shots[i];
+      button.textContent = "镜头 " + (i + 1) + " · " + shot.zoom.toFixed(1) + "×";
+      button.setAttribute("aria-pressed", String(shot.id === selectedId));
+    });
+    $("project").hidden = Boolean(selected);
+    $("properties").hidden = !selected;
+    if (selected) {
+      $("shotName").textContent = "镜头 " + (shots.indexOf(selected) + 1);
+      $("interval").textContent = clock(selected.start) + " – " + clock(selected.end);
+      $("zoom").value = selected.zoom.toFixed(1);
+      $("focusValue").textContent = "X " + selected.x + "% / Y " + selected.y + "%";
+    }
+    // Show the whole source when choosing a normalized focus point.
+    const visibleShot = picking ? null : frame;
+    $("preview").style.setProperty("--zoom", visibleShot?.zoom ?? 1);
+    $("preview").style.setProperty("--origin", visibleShot ? visibleShot.x + "% " + visibleShot.y + "%" : "center");
+    $("preview").disabled = !picking;
+    $("crosshair").hidden = !picking;
+    if (picking) {
+      $("crosshair").style.left = pendingFocus.x + "%";
+      $("crosshair").style.top = pendingFocus.y + "%";
+    }
+    $("pick").setAttribute("aria-pressed", String(picking));
+    $("hint").textContent = picking ? "点选新焦点，或用方向键移动后按 Enter 确认。" : "";
+    $("position").textContent = clock(time) + " / 00:30";
+    $("playhead").style.left = (time / 30 * 100) + "%";
+    $("ruler").setAttribute("aria-valuenow", time.toFixed(1));
+    $("play").textContent = playing ? "暂停" : "播放";
+    $("undo").disabled = !history.length;
+    $("redo").disabled = !future.length;
+  }
+
+  function edit(patch) {
+    history.push(shots);
+    future = [];
+    shots = shots.map((shot) => shot.id === selectedId ? { ...shot, ...patch } : shot);
+    render();
+  }
+
+  function seek(seconds) {
+    pause();
+    picking = false;
+    time = Math.max(0, Math.min(30, seconds));
+    render();
+  }
+
+  $("stop").onclick = () => finalize($("scenario").value === "failure");
+  $("retry").onclick = () => finalize(false);
+  $("reset").onclick = () => {
+    resetEditor();
+    editor.hidden = true;
+    $("reset").hidden = true;
+    recorder.hidden = false;
+    $("stop").disabled = false;
+    $("scenario").disabled = false;
+    status.textContent = "";
+    $("scenario").focus();
+  };
+  function selectCanvas() {
+    selectedId = null;
+    picking = false;
+    render();
+  }
+
+  $("canvas").onclick = selectCanvas;
+  $("viewer").onclick = (event) => {
+    if (event.target === $("viewer")) selectCanvas();
+  };
+  $("zoom").onchange = (event) => edit({ zoom: Number(event.target.value) });
+  $("pick").onclick = () => {
+    pause();
+    picking = !picking;
+    const shot = shots.find((item) => item.id === selectedId);
+    pendingFocus = { x: shot.x, y: shot.y };
+    time = (shot.start + shot.end) / 2;
+    render();
+    if (picking) $("preview").focus();
+  };
+
+  function applyFocus(focus) {
+    picking = false;
+    edit(focus);
+    $("pick").focus();
+  }
+
+  $("preview").onkeydown = (event) => {
+    if (event.key === "Escape") {
+      picking = false;
+      render();
+      $("pick").focus();
+      return;
+    }
+    const steps = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    const step = steps[event.key];
+    if (!step) return;
+    event.preventDefault();
+    const [dx, dy] = step;
+    pendingFocus.x = Math.max(0, Math.min(100, pendingFocus.x + dx));
+    pendingFocus.y = Math.max(0, Math.min(100, pendingFocus.y + dy));
+    render();
+  };
+  $("preview").onclick = (event) => {
+    if (event.detail === 0) {
+      applyFocus(pendingFocus);
+      return;
+    }
+    const box = $("preview").getBoundingClientRect();
+    applyFocus({
+      x: Math.round(100 * (event.clientX - box.left) / box.width),
+      y: Math.round(100 * (event.clientY - box.top) / box.height),
+    });
+  };
+  $("undo").onclick = () => { future.push(shots); shots = history.pop(); render(); };
+  $("redo").onclick = () => { history.push(shots); shots = future.pop(); render(); };
+  $("ruler").onclick = (event) => {
+    const box = $("ruler").getBoundingClientRect();
+    seek((event.clientX - box.left) / box.width * 30);
+  };
+  $("ruler").onkeydown = (event) => {
+    const offsets = { ArrowLeft: -1, ArrowDown: -1, ArrowRight: 1, ArrowUp: 1 };
+    if (!(event.key in offsets) && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    seek(event.key === "Home" ? 0 : event.key === "End" ? 30 : time + offsets[event.key]);
+  };
+  $("play").onclick = () => {
+    if (playing) {
+      pause();
+    } else {
+      picking = false;
+      if (time === 30) time = 0;
+      const began = performance.now() - time * 1000;
+      playing = setInterval(() => {
+        time = Math.min(30, (performance.now() - began) / 1000);
+        if (time === 30) pause();
+        render();
+      }, 80);
+    }
+    render();
+  };
+  for (let i = 10; i <= 40; i++) {
+    const zoom = (i / 10).toFixed(1);
+    $("zoom").add(new Option(zoom + "×", zoom));
+  }
+  for (let i = 0; i <= 30; i += 5) {
+    const tick = document.createElement("span");
+    tick.textContent = clock(i);
+    $("ruler").append(tick);
+  }
+  for (let i = 0; i < 96; i++) {
+    const bar = document.createElement("i");
+    bar.style.height = (4 + (i * 47 % 33) * Math.abs(Math.sin(i / 9))) + "px";
+    $("wave").append(bar);
+  }
+</script>
+</html>

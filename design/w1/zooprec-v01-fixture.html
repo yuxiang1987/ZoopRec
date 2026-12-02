@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>ZoopRec V01 窗口录制测试</title>
+<style>
+  body { margin: 0; background: #f1f5f9; color: #18263d; font: 20px system-ui; }
+  button, output { padding: 12px 18px; font: inherit; }
+  button { border: 1px solid #345570; border-radius: 4px; background: white; color: inherit; }
+  #open { position: fixed; top: 8%; left: 8%; }
+  #marker { position: fixed; inset: 36% 15% auto; text-align: center; }
+  #apply-area { position: fixed; right: 8%; bottom: 8%; }
+</style>
+<button id="open" type="button">打开设置</button>
+<output id="marker" aria-live="polite">等待同步标记（按 M）</output>
+<div id="apply-area">
+  <output id="result" aria-live="polite">待应用</output>
+  <button id="apply" type="button">应用设置</button>
+</div>
+<script>
+  const openButton = document.querySelector('#open');
+  const applyButton = document.querySelector('#apply');
+  const result = document.querySelector('#result');
+  const marker = document.querySelector('#marker');
+  let markCount = 0;
+  openButton.addEventListener('click', () => { openButton.textContent = '设置已打开'; });
+  applyButton.addEventListener('click', () => { result.textContent = '设置已应用'; });
+  window.addEventListener('keydown', (event) => {
+    if (event.code === 'KeyM' && !event.repeat && markCount < 2) {
+      markCount += 1;
+      marker.textContent = markCount === 1 ? 'START' : 'END';
+    }
+  });
+</script>
